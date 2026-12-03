@@ -1,0 +1,182 @@
+/* ============================================================
+   Aviso de mantenimiento — web del cliente
+   Todo sale de los tokens de index.css, así que sigue al tema solo.
+   ============================================================ */
+
+.mant { position: relative; display: flex; flex-direction: column; min-height: 100dvh; }
+
+/* El botón de tema queda suelto arriba: no hay cabecera donde ponerlo. */
+.mant-tema {
+  position: absolute; top: 18px; right: 20px; z-index: 5;
+}
+
+/* ---------- El aviso ---------- */
+
+.mant-hero {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 72px 0 0;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 45%, var(--sky-soft) 100%);
+  overflow: hidden;
+}
+
+.mant-hero-texto { text-align: center; padding-bottom: 28px; }
+
+.mant-pill {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 7px 16px 7px 13px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line-strong);
+  box-shadow: var(--sh-sm);
+  font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+  letter-spacing: .01em;
+}
+.mant-punto {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(224,169,59,.22);
+  animation: mant-late 1.9s ease-in-out infinite;
+}
+
+.mant-hero h1 {
+  margin: 22px auto 0;
+  font-size: clamp(32px, 6vw, 54px);
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.mant-bajada {
+  margin: 16px auto 0;
+  max-width: 56ch;
+  color: var(--ink-soft);
+  font-size: clamp(15.5px, 1.7vw, 17.5px);
+  text-wrap: pretty;
+}
+
+.mant-acciones {
+  margin-top: 30px;
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+}
+
+.mant-nota {
+  margin: 22px auto 0; max-width: 60ch;
+  font-size: 14.5px; color: var(--ink-soft);
+}
+.mant-nota a {
+  color: var(--brand-700); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.mant-nota a:hover { color: var(--accent); }
+:root[data-theme="dark"] .mant-nota a { color: var(--sky); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mant-nota a { color: var(--sky); }
+}
+
+/* ---------- El río ---------- */
+
+.mant-rio {
+  position: relative;
+  height: 210px;
+  display: flex; align-items: flex-end; justify-content: center;
+  margin-top: 8px;
+}
+
+/* Cada ola mide el doble de la pantalla y lleva dos mitades idénticas, así que
+   correrla media vuelta y reiniciar es invisible. El movimiento es constante y
+   sin principio ni final: por eso va `linear` y no una curva de entrada. */
+.mant-ola {
+  position: absolute; left: 0; bottom: 0;
+  width: 200%; height: 90px;
+  will-change: transform;
+  animation: mant-corre 24s linear infinite;
+}
+.mant-ola-1 { height: 96px; animation-duration: 26s; z-index: 1; }
+.mant-ola-2 { height: 76px; animation-duration: 17s; z-index: 1; }
+.mant-ola-3 { height: 58px; animation-duration: 11s; z-index: 3; }
+
+/* La lancha va ENTRE las olas de atrás y la de adelante: el casco queda medio
+   tapado por el agua, que es lo que la hace estar en el río y no encima. */
+.mant-lancha {
+  position: relative; z-index: 2;
+  margin-bottom: 22px;
+  transform-origin: 50% 88%;
+  animation: mant-mece 5.2s ease-in-out infinite;
+}
+.mant-lancha svg { width: 260px; height: auto; filter: drop-shadow(0 10px 18px rgba(11,44,94,.22)); }
+
+@keyframes mant-corre { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes mant-mece {
+  0%, 100% { transform: translateY(0)    rotate(-1.7deg); }
+  50%      { transform: translateY(-9px) rotate(1.7deg); }
+}
+@keyframes mant-late {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.72); }
+}
+
+/* Menos movimiento: se detiene el río y la lancha —que es lo que mueve la
+   pantalla entera— y el punto de estado se queda solo con el parpadeo suave,
+   porque sigue diciendo algo: que el trabajo está en curso. */
+@media (prefers-reduced-motion: reduce) {
+  .mant-ola, .mant-lancha { animation: none; }
+  .mant-lancha { transform: rotate(-1.2deg); }
+  /* Nombre propio en vez de redefinir el de arriba: una regla que depende de
+     cuál de dos @keyframes del mismo nombre gana es una trampa para el que
+     venga después. */
+  .mant-punto { animation: mant-late-suave 3.2s ease-in-out infinite; }
+}
+@keyframes mant-late-suave { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* ---------- Sobre nosotros ---------- */
+
+.mant-sobre { background: var(--bg); }
+
+.mant-antetitulo {
+  margin: 0 0 10px; font-family: var(--font-head);
+  font-size: 13px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--brand);
+}
+
+.mant-oficinas {
+  margin-top: 48px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;
+}
+.mant-oficina {
+  background: var(--bg-soft); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 20px 22px;
+}
+.mant-oficina h3 { font-size: 17px; margin-bottom: 12px; }
+.mant-oficina ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.mant-oficina li { font-size: 14.5px; color: var(--ink-soft); display: flex; gap: 10px; align-items: baseline; }
+.mant-oficina-tipo {
+  flex: none; min-width: 62px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--brand-700);
+}
+
+/* ---------- Pie corto ---------- */
+
+.mant-pie {
+  margin-top: auto;
+  background: var(--brand-800); color: #d8e6f3;
+  padding: 26px 0;
+}
+.mant-pie nav {
+  display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: center;
+  font-size: 14px; font-weight: 500;
+}
+.mant-pie a { color: #fff; }
+.mant-pie a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.mant-pie p { margin: 16px 0 0; text-align: center; font-size: 13px; color: #a9c2d8; }
+
+/* ---------- Pantallas chicas ---------- */
+
+@media (max-width: 720px) {
+  .mant-hero { padding-top: 64px; }
+  .mant-rio { height: 168px; }
+  .mant-lancha { margin-bottom: 16px; }
+  .mant-lancha svg { width: 184px; }
+  .mant-ola-1 { height: 76px; } .mant-ola-2 { height: 60px; } .mant-ola-3 { height: 46px; }
+  .mant-acciones .btn { width: 100%; }
+  .mant-oficinas { margin-top: 34px; }
+}

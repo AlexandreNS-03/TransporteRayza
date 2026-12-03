@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { EMPRESA } from "../datos";
 import { DESTINOS } from "../destinos";
+import { MANTENIMIENTO, esRutaViva } from "../services/mantenimiento";
 
 /**
  * Título, descripción y canonical según la página que se está viendo.
@@ -20,6 +21,14 @@ import { DESTINOS } from "../destinos";
 const PORTADA = {
   titulo: `${EMPRESA.nombreCorto} — Pasajes en lancha rápida por la Amazonía`,
   descripcion: "Compra tu pasaje en línea entre Requena, Iquitos, Nauta y los puertos del río. Eliges tu asiento, pagas con tarjeta o Yape y recibes tu boleto con QR al instante.",
+};
+
+/* Con la venta pausada, la portada y todo lo que cae en el aviso comparten este
+   título. Dejar el de siempre haría que la pestaña —y el resultado en Google—
+   siguieran ofreciendo comprar en línea mientras la página dice lo contrario. */
+const EN_MANTENIMIENTO = {
+  titulo: `${EMPRESA.nombreCorto} — Estamos en mantenimiento`,
+  descripcion: `La venta de pasajes por la web está pausada temporalmente. Escríbenos o llámanos al ${EMPRESA.telefono} para consultar por un viaje.`,
 };
 
 const PAGINAS = {
@@ -84,6 +93,9 @@ export default function Seo() {
       }
     }
     if (!meta) meta = PORTADA;   // incluye el inicio y cualquier ruta desconocida
+    // Gana sobre todo lo anterior: /comprar tiene su propio título, pero en
+    // mantenimiento esa dirección ya no muestra la compra.
+    if (MANTENIMIENTO && !esRutaViva(limpio)) meta = EN_MANTENIMIENTO;
 
     document.title = meta.titulo;
     fijarMeta('meta[name="description"]',
