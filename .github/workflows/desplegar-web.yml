@@ -56,6 +56,15 @@ jobs:
           # una variable del repositorio (Settings → Variables), y si no está, se
           # usa la de producción: así nunca queda apuntando a localhost por olvido.
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://transporterayza-production.up.railway.app' }}
+          # El interruptor del aviso de mantenimiento. Va acá y NO en Netlify:
+          # el sitio se compila en esta máquina y se sube ya armado, así que una
+          # variable puesta en el panel de Netlify nunca la ve el build.
+          #
+          # Es una variable del repositorio y no un dato que se escribe al
+          # lanzar el flujo a mano, para que dure: si dependiera de quien lo
+          # lanza, el siguiente cambio de la web se publicaría sin ella y la
+          # venta se reabriría sola, sin que nadie lo decida.
+          VITE_MANTENIMIENTO: ${{ vars.VITE_MANTENIMIENTO }}
         run: |
           npm ci
           npm run build
@@ -66,11 +75,25 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          # Pasa como variable y no incrustada en el guion: lo que se escribe
+          # dentro del script lo ejecuta la consola, y una variable del
+          # repositorio no tiene por qué terminar siendo un comando.
+          MANTENIMIENTO: ${{ vars.VITE_MANTENIMIENTO }}
         run: |
           npx --yes netlify-cli@17 deploy --dir=dist --prod \
             --message "main ${{ github.sha }}" | tee salida.txt
           {
             echo "## ✅ Publicado"
             echo ""
+            # Que quede dicho en el resumen: desde afuera, un sitio en
+            # mantenimiento y uno roto se parecen demasiado. Si alguien publica
+            # un cambio sin saber que la venta está pausada, acá lo lee.
+            if [ -n "$MANTENIMIENTO" ] && [ "$MANTENIMIENTO" != "0" ]; then
+              echo "> ⚠️ **La web está en mantenimiento**: no vende en línea."
+              echo "> Para reabrir la venta se borra la variable \`VITE_MANTENIMIENTO\`"
+              echo "> (Settings → Secrets and variables → Actions → Variables) y se"
+              echo "> vuelve a lanzar este flujo."
+              echo ""
+            fi
             grep -iE "website url|unique deploy url|build logs" salida.txt || true
           } >> $GITHUB_STEP_SUMMARY

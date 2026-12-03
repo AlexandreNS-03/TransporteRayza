@@ -26,15 +26,20 @@
     Permissions-Policy = "geolocation=(), microphone=(), camera=(self)"
     Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests; script-src 'self' https://static.micuentaweb.pe https://secure.micuentaweb.pe https://sdk.mercadopago.com https://www.mercadopago.com https://http2.mlstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline' https://static.micuentaweb.pe https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://static.micuentaweb.pe https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://transporterayza-production.up.railway.app https://api.micuentaweb.pe https://static.micuentaweb.pe https://secure.micuentaweb.pe https://api.mercadopago.com https://www.mercadolibre.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://www.facebook.com https://analytics.tiktok.com; frame-src 'self' https://static.micuentaweb.pe https://*.micuentaweb.pe https://sdk.mercadopago.com https://*.mercadopago.com https://www.mercadolibre.com https://www.openstreetmap.org"
 
-# Variables de entorno (Site settings → Environment variables):
-#   VITE_API_URL = https://transporterayza-production.up.railway.app
+# Las variables de entorno NO se ponen acá ni en el panel de Netlify: este sitio
+# se compila en GitHub Actions (.github/workflows/desplegar-web.yml) y se sube ya
+# armado con `netlify deploy --dir=dist`. Netlify solo recibe los archivos, así
+# que una variable suya llegaría tarde: el JavaScript ya está escrito.
 #
-# Para pausar la venta en línea:
-#   VITE_MANTENIMIENTO = 1
-# y volver a desplegar. La web entera pasa al aviso de mantenimiento, salvo la
-# cuenta del cliente, el libro de reclamaciones, el rastreo y las páginas
-# legales (la lista está en Web/src/services/mantenimiento.js). Para volver a
-# vender: se borra la variable y se despliega otra vez.
+# Van en GitHub → Settings → Secrets and variables → Actions → Variables:
+#   VITE_API_URL        la dirección del backend (si falta, usa la de producción)
+#   VITE_MANTENIMIENTO  = 1 pausa la venta en línea
+#
+# Con el mantenimiento encendido la web entera pasa al aviso, salvo la cuenta del
+# cliente, el libro de reclamaciones, el rastreo y las páginas legales (la lista
+# está en Web/src/services/mantenimiento.js). Para volver a vender se borra la
+# variable. En los dos sentidos hay que volver a publicar: Actions → "Publicar
+# web del cliente" → Run workflow.
 #
 # Izipay no necesita variables acá: su clave pública la envía el backend con cada
 # compra, y las credenciales viven solo en el servidor (IZIPAY_* en Railway).
