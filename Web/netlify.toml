@@ -29,5 +29,12 @@
 # Variables de entorno (Site settings → Environment variables):
 #   VITE_API_URL = https://transporterayza-production.up.railway.app
 #
+# Para pausar la venta en línea:
+#   VITE_MANTENIMIENTO = 1
+# y volver a desplegar. La web entera pasa al aviso de mantenimiento, salvo la
+# cuenta del cliente, el libro de reclamaciones, el rastreo y las páginas
+# legales (la lista está en Web/src/services/mantenimiento.js). Para volver a
+# vender: se borra la variable y se despliega otra vez.
+#
 # Izipay no necesita variables acá: su clave pública la envía el backend con cada
 # compra, y las credenciales viven solo en el servidor (IZIPAY_* en Railway).

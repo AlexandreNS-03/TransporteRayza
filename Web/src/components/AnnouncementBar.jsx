@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAnuncios } from "../services/publicApi";
+import { MANTENIMIENTO } from "../services/mantenimiento";
 
 // Mensaje de respaldo si no hay ningún anuncio de tipo BARRA cargado (o si la
 // petición falla): la barra nunca queda vacía sin explicación.
@@ -18,10 +19,16 @@ export default function AnnouncementBar() {
   );
 
   useEffect(() => {
+    if (MANTENIMIENTO) return;
     getAnuncios("BARRA").then((lista) => {
       if (lista.length > 0) setAnuncio(lista[0]);
     });
   }, []);
+
+  // Con la venta pausada la barra desaparece. En las pocas páginas que siguen
+  // abiertas —el rastreo, el libro de reclamaciones— quedaba arriba un anuncio
+  // ofreciendo "compra 100% en línea", justo lo que la web dejó de hacer.
+  if (MANTENIMIENTO) return null;
 
   if (!visible) return null;
 
